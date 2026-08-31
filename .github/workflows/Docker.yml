@@ -1,0 +1,25 @@
+name: testing docker file 
+on:
+    push:
+        branches:
+            - main
+jobs:
+    test-docker:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4.4.0
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v2
+            - name: Build and run Docker Compose
+              run: |
+                docker-compose -f docker-compose.yml up --build -d
+            - name: Run tests for backend
+              run: |
+                docker exec ecommerce-backend pytest
+            - name: Run tests for frontend
+              run: |
+                docker exec ecommerce-frontend npm test
+            - name: Stop and remove containers
+              run: |
+                docker-compose -f docker-compose.yml down            
